@@ -22,4 +22,6 @@ void listContacts(AddressBook *addressBook);
 void initialize(AddressBook *addressBook);
 void saveContactsToFile(AddressBook *AddressBook);
 
+void sort(AddressBook *addressBook, int sortCriteria);
+
 #endif
