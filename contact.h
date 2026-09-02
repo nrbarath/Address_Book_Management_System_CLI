@@ -23,5 +23,8 @@ void initialize(AddressBook *addressBook);
 void saveContactsToFile(AddressBook *AddressBook);
 
 void sort(AddressBook *addressBook, int sortCriteria);
+int isValidName(char *name);
+int isValidPhone(char *phone);
+int isValidEmail(char *email);
 
 #endif

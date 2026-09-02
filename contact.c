@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 #include "contact.h"
 #include "file.h"
 #include "populate.h"
@@ -10,11 +11,15 @@ void initialize(AddressBook *addressBook) {
     populateAddressBook(addressBook);
     
     // Load contacts from file during initialization (After files)
-    //loadContactsFromFile(addressBook);
+    // loadContactsFromFile(addressBook);
 }
 
 void listContacts(AddressBook *addressBook) {
-    //List contacts based on sortCriteria
+    /* List contacts based on sortCriteria */
+    if (addressBook->contactCount == 0) {
+        printf("No contacts found.\n");
+        return;
+    }
     int sortCriteria;
     int validChoice;
     do {
@@ -53,6 +58,18 @@ void listContacts(AddressBook *addressBook) {
 
 void createContact(AddressBook *addressBook) {
 	/* Define the logic to create a Contacts */
+    if (addressBook->contactCount >= MAX_CONTACTS) {
+        printf("\nAddressbook is full. Cannot create new contact.\n");
+        return;
+    }
+    printf("Enter the following details : \n");
+    printf("Name  : ");
+    scanf(" %49[^\n]", addressBook->contacts[addressBook->contactCount].name);
+    printf("Phone : ");
+    scanf(" %19[^\n]", addressBook->contacts[addressBook->contactCount].phone);
+    printf("Email : ");
+    scanf(" %49[^\n]", addressBook->contacts[addressBook->contactCount].email);
+    addressBook->contactCount++;
 }
 
 void searchContact(AddressBook *addressBook) {
@@ -73,7 +90,7 @@ void saveAndExit(AddressBook *addressBook) {
 }
 
 void sort(AddressBook *addressBook, int sortCriteria) {       //Helper function to sort contacts based on sortCriteria
-    // Sort contacts based on the chosen criteria - using bubble sort
+    /* Sort contacts based on the chosen criteria - using bubble sort */
     for (int i = 0; i < addressBook->contactCount - 1; i++) {
         for (int j = 0; j < addressBook->contactCount - i - 1; j++) {
             int shouldSwap = 0;
@@ -92,4 +109,67 @@ void sort(AddressBook *addressBook, int sortCriteria) {       //Helper function 
             }
         }
     }
+}
+
+int isValidName(char *name) {
+    if (strlen(name) == 0)
+        return 0;
+    for (int i = 0; name[i] != '\0'; i++) {
+        if (!isalpha(name[i]) && name[i] != ' ')
+            return 0;
+    }
+    return 1;
+}
+
+int isValidPhone(char *phone) {
+    if (strlen(phone) != 10)
+        return 0;
+    for (int i = 0; phone[i] != '\0'; i++) {
+        if (!isdigit(phone[i]))
+            return 0;
+    }
+    return 1;
+}
+
+int isValidEmail(char *email) {
+    int atCount = 0;
+    int dotCount = 0;
+    int atPosition = 0;
+    if (strlen(email) == 0)
+        return 0;
+    for (int i = 0; email[i]; i++) {
+        if (email[i] == '@') {
+            atCount++;
+            atPosition = i;
+        }
+        else if(email[i] == '.') {
+            dotCount++;
+            if (email[i + 1] == '.')
+                return 0;
+        }
+        else if(isspace(email[i]))
+            return 0;
+    }
+
+    if (atCount != 1 || dotCount < 1)
+        return 0;
+    if (atPosition <= 0 || email[atPosition + 1] == '\0' )
+        return 0;
+    if (email[0] == '.' || email[strlen(email) - 1] == '.')
+        return 0;
+    if (email[atPosition - 1] == '.' || email[atPosition + 1] == '.')
+        return 0;
+    if (email[atPosition + 1] == '-' || email[strlen(email) - 1] == '-')
+        return 0;
+    
+    for (int i = 0; i < atPosition; i++) {
+        if (!isalpha(email[i]) && !isdigit(email[i]) && email[i] != '.' && email[i] != '_' && email[i] != '-' && email[i] != '+')
+            return 0;
+    }
+    for (int i = atPosition + 1; email[i]; i++) {
+        if (!isalpha(email[i]) && !isdigit(email[i]) && email[i] != '.' && email[i] != '-')
+            return 0;
+    }
+
+    return 1;
 }
