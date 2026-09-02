@@ -62,13 +62,69 @@ void createContact(AddressBook *addressBook) {
         printf("\nAddressbook is full. Cannot create new contact.\n");
         return;
     }
+    size_t len;
     printf("Enter the following details : \n");
-    printf("Name  : ");
-    scanf(" %49[^\n]", addressBook->contacts[addressBook->contactCount].name);
-    printf("Phone : ");
-    scanf(" %19[^\n]", addressBook->contacts[addressBook->contactCount].phone);
-    printf("Email : ");
-    scanf(" %49[^\n]", addressBook->contacts[addressBook->contactCount].email);
+
+    while (1) {
+        printf("Name  : ");
+        fgets(addressBook->contacts[addressBook->contactCount].name, sizeof(addressBook->contacts[0].name), stdin);
+        len = strlen(addressBook->contacts[addressBook->contactCount].name);
+        if (len > 0 && addressBook->contacts[addressBook->contactCount].name[len - 1] == '\n')
+            addressBook->contacts[addressBook->contactCount].name[len - 1] = '\0';
+        else 
+            while (getchar() != '\n');
+        if (isValidName(addressBook->contacts[addressBook->contactCount].name))
+            break;
+        printf("Invalid Name! Use Alphabets and Spaces only.\n");
+    }
+    while (1) {
+        printf("Phone : ");
+        fgets(addressBook->contacts[addressBook->contactCount].phone, sizeof(addressBook->contacts[0].phone), stdin);
+        len = strlen(addressBook->contacts[addressBook->contactCount].phone);
+        if (len > 0 && addressBook->contacts[addressBook->contactCount].phone[len - 1] == '\n')
+            addressBook->contacts[addressBook->contactCount].phone[len - 1] = '\0';
+        else 
+            while (getchar() != '\n');
+        if (!isValidPhone(addressBook->contacts[addressBook->contactCount].phone)) {
+            printf("Invalid Phone! Enter exactly 10 digits.\n");
+            continue;
+        }
+        int duplicate = 0;
+        for (int i = 0; i < addressBook->contactCount; i++) {
+            if (strcmp(addressBook->contacts[i].phone, addressBook->contacts[addressBook->contactCount].phone) == 0) {
+                duplicate = 1;
+                break;
+            }
+        }
+        if (duplicate)
+            printf("Phone number already exists!\n");
+        else 
+            break;
+    }
+    while (1) {
+        printf("Email : ");
+        fgets(addressBook->contacts[addressBook->contactCount].email, sizeof(addressBook->contacts[0].email), stdin);
+        len = strlen(addressBook->contacts[addressBook->contactCount].email);
+        if (len > 0 && addressBook->contacts[addressBook->contactCount].email[len - 1] == '\n')
+            addressBook->contacts[addressBook->contactCount].email[len - 1] = '\0';
+        else 
+            while (getchar() != '\n');
+        if (!isValidEmail(addressBook->contacts[addressBook->contactCount].email)) {
+            printf("Invalid Email Format!\n");
+            continue;
+        }
+        int duplicate = 0;
+        for (int i = 0; i < addressBook->contactCount; i++) {
+            if (strcmp(addressBook->contacts[i].email, addressBook->contacts[addressBook->contactCount].email) == 0) {
+                duplicate = 1;
+                break;
+            }
+        }
+        if (duplicate)
+            printf("Email already exists!\n");
+        else 
+            break;
+    }
     addressBook->contactCount++;
 }
 
@@ -112,20 +168,20 @@ void sort(AddressBook *addressBook, int sortCriteria) {       //Helper function 
 }
 
 int isValidName(char *name) {
-    if (strlen(name) == 0)
+    if (strlen(name) == 0)          //checks for empty string in name
         return 0;
-    for (int i = 0; name[i] != '\0'; i++) {
-        if (!isalpha(name[i]) && name[i] != ' ')
+    for (int i = 0; name[i] != '\0'; i++) {            //checks all characters
+        if (!isalpha(name[i]) && name[i] != ' ')        //only alphabets and spaces are allowed
             return 0;
     }
     return 1;
 }
 
 int isValidPhone(char *phone) {
-    if (strlen(phone) != 10)
+    if (strlen(phone) != 10)        //exactly 10 digits should be in phone 
         return 0;
-    for (int i = 0; phone[i] != '\0'; i++) {
-        if (!isdigit(phone[i]))
+    for (int i = 0; phone[i] != '\0'; i++) {    //checks all characters
+        if (!isdigit(phone[i]))                 //only digits are allowed
             return 0;
     }
     return 1;
@@ -133,40 +189,42 @@ int isValidPhone(char *phone) {
 
 int isValidEmail(char *email) {
     int atCount = 0;
-    int dotCount = 0;
-    int atPosition = 0;
-    if (strlen(email) == 0)
+    int dotAfterAtCount = 0;
+    int atPosition = -1;
+    size_t len = strlen(email);
+    if (len == 0)            //check if email is empty string
         return 0;
-    for (int i = 0; email[i]; i++) {
-        if (email[i] == '@') {
+    for (int i = 0; email[i]; i++) {        //check each character of email
+        if (email[i] == '@') {              //if '@' is found
             atCount++;
             atPosition = i;
-        }
-        else if(email[i] == '.') {
-            dotCount++;
-            if (email[i + 1] == '.')
+            if (atCount > 1)                //only one '@' is allowed
                 return 0;
         }
-        else if(isspace(email[i]))
+        else if(email[i] == '.') {  
+            if (atCount == 1)                       //if '.' is found after '@'
+                dotAfterAtCount++;
+            if (email[i + 1] == '.')                //no consecutive '.' is allowed
+                return 0;
+        }
+        else if(isspace(email[i]))                  //no spaces are allowed
             return 0;
     }
 
-    if (atCount != 1 || dotCount < 1)
+    if (atCount != 1 || dotAfterAtCount < 1)                //exactly one '@' and atleast one '.' is needed after '@' 
         return 0;
-    if (atPosition <= 0 || email[atPosition + 1] == '\0' )
+    if (atPosition <= 0 || email[atPosition + 1] == '\0' )  //'@' cannot be the first or last character
         return 0;
-    if (email[0] == '.' || email[strlen(email) - 1] == '.')
+    if (email[0] == '.' || email[len - 1] == '.')           //'.' cannot be the first or last character
         return 0;
-    if (email[atPosition - 1] == '.' || email[atPosition + 1] == '.')
-        return 0;
-    if (email[atPosition + 1] == '-' || email[strlen(email) - 1] == '-')
+    if (email[atPosition - 1] == '.' || email[atPosition + 1] == '.')   //'.' cannot be directly before or after '@'
         return 0;
     
-    for (int i = 0; i < atPosition; i++) {
+    for (int i = 0; i < atPosition; i++) {  //checks for invalid character before '@' i.e. in username.
         if (!isalpha(email[i]) && !isdigit(email[i]) && email[i] != '.' && email[i] != '_' && email[i] != '-' && email[i] != '+')
             return 0;
     }
-    for (int i = atPosition + 1; email[i]; i++) {
+    for (int i = atPosition + 1; email[i]; i++) {   //checks for invalid character after '@' i.e. in domain name.
         if (!isalpha(email[i]) && !isdigit(email[i]) && email[i] != '.' && email[i] != '-')
             return 0;
     }
