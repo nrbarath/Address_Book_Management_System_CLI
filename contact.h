@@ -26,5 +26,6 @@ void sort(AddressBook *addressBook, int sortCriteria);
 int isValidName(char *name);
 int isValidPhone(char *phone);
 int isValidEmail(char *email);
+void readInput(char *str, int size);
 
 #endif
