@@ -75,6 +75,7 @@ void createContact(AddressBook *addressBook) {
         if ((ch = getchar()) != '\n') {
             printf("Input is too long, please enter less than 50 characters.\n");
             while (getchar() != '\n'); //clear input  buffer
+            continue;
         }
         //check if name only contains alphabets and spaces
         if (isValidName(newContact->name))
@@ -89,6 +90,7 @@ void createContact(AddressBook *addressBook) {
         if ((ch = getchar()) != '\n') {  //buffer overflow
             printf("Input is too long, please enter less than 20 characters.\n");
             while (getchar() != '\n'); //clear input  buffer
+            continue;
         }
         //check if phone number contains exactly 10 digits
         if (!isValidPhone(newContact->phone)) {
@@ -116,6 +118,7 @@ void createContact(AddressBook *addressBook) {
         if ((ch = getchar()) != '\n') {   //buffer overflow
             printf("Input is too long, please enter less than 50 characters.\n");
             while (getchar() != '\n'); //clear input  buffer
+            continue;
         }
         //validate email format
         if (!isValidEmail(newContact->email)) {
@@ -197,6 +200,76 @@ void searchContact(AddressBook *addressBook) {
 
 void editContact(AddressBook *addressBook) {
 	/* Define the logic for Editcontact */
+    // Check if the address book is empty
+    if (addressBook->contactCount == 0)
+    {
+        printf("\nNo contacts available to Edit.\n");
+        return;
+    }
+
+    int choice;
+    int validChoice;
+    do {
+        validChoice = 1;
+        printf("\nEdit contact by searching :\n1. Name\n2. Phone\n3. Email\nEnter your choice : ");
+        // Check if scanf succesfully reads an integer to prevent infinite loops 
+        if (scanf("%d", &choice) != 1) {
+            printf("Invalid Choice. Please enter a number.\n");
+            validChoice = 0;
+            while (getchar() != '\n');  // Clear input  buffer
+            continue;                   // Ignore the rest for this iteration and start over 
+        }
+
+        int count = 0;
+        // Call the appropriate search function based on user's choice.
+        switch (choice) {
+            case 1 : // Name
+                printf("\nSearching by Name...\n");
+                count = searchByName(addressBook);
+                if (count) {
+                    printf("%d matching contacts found.\n", count);
+                }
+                else {
+                    printf("No matching contacts found.\n");
+                    return;
+                }
+                break;
+            case 2 : // Phone
+                printf("\nSearching by Phone...\n");
+                count = searchByPhone(addressBook);
+                if (count) {
+                    printf("%d matching contacts found.\n", count);
+                }
+                else {
+                    printf("No matching contacts found.\n");
+                    return;
+                }
+                break;
+            case 3 : // Email
+                printf("\nSearching by Email...\n");
+                count = searchByEmail(addressBook);
+                if (count) {
+                    printf("%d matching contacts found.\n", count);
+                }
+                else {
+                    printf("No matching contacts found.\n");
+                    return;
+                }
+                break;
+            default :
+                printf("\nInvalid choice. Try again.\n");
+                validChoice = 0;
+        }
+    } while (!validChoice);
+
+    // Edit the contact using the index provided by the user
+    int success = 0;
+    success = EditIndexContact(addressBook);
+    // Display the Edit status
+    if (success)
+        printf("Contact successfully edited.\n");
+    else
+        printf("Error, Contact not edited.\n");
 }
 
 void deleteContact(AddressBook *addressBook) {
@@ -545,5 +618,121 @@ int deleteIndexContact(AddressBook *addressBook) {
     // Decrease the total number of contacts after deletion
     addressBook->contactCount--;
 
+    return 1;
+}
+
+int EditIndexContact(AddressBook *addressBook) {
+    int index;
+    int confirmIndex;
+    int noEdit = 0;
+    char name[50];
+    char phone[20];
+    char email[50];
+    while (1) {
+        printf("Enter the index value of the contact to be edited : ");
+        // Check if scanf succesfully reads an integer to prevent infinite loops
+        if (scanf("%d", &index) != 1 || index < 0 || index >= addressBook->contactCount) {
+            printf("Invalid Choice. Please enter a valid index value.\n");
+            while (getchar() != '\n');  // Clear input  buffer
+            continue;
+        }
+        printf("Confirm the index value of the contact to be edited : ");
+        // Check if scanf succesfully reads an integer to prevent infinite loops
+        if (scanf("%d", &confirmIndex) != 1 || confirmIndex < 0 || confirmIndex >= addressBook->contactCount) {
+            printf("Invalid Choice. Please enter a valid index value.\n");
+            while (getchar() != '\n');  // Clear input  buffer
+            continue;
+        }
+        // Confirm the contact to be edited
+        if (index != confirmIndex) {
+            noEdit = 1;
+            printf("Error : Index value confirmation not successful\n");
+        }
+        break;
+    }
+    // Stop edit if confirmation failed
+    if (noEdit)
+        return 0;
+
+    // Enter contact details to be edited
+    printf("Edit the following contact details : \n");
+    // Get and validate name
+    while (1) {
+        printf("Name  : ");
+        scanf(" %49[^\n]", name);
+        char ch;
+        if ((ch = getchar()) != '\n') {  // Buffer overflow
+            printf("Input is too long, please enter less than 50 characters.\n");
+            while (getchar() != '\n');   // Clear input  buffer
+            continue;
+        }
+        // Check if name only contains alphabets and spaces
+        if (isValidName(name))
+            break;
+        printf("Invalid Name! Use Alphabets and Spaces only.\n");
+    }
+    // Get and validate phone number
+    while (1) {
+        printf("Phone : ");
+        scanf(" %19[^\n]", phone);
+        char ch;
+        if ((ch = getchar()) != '\n') {  // Buffer overflow
+            printf("Input is too long, please enter less than 20 characters.\n");
+            while (getchar() != '\n');   // Clear input  buffer
+            continue;
+        }
+        // Check if phone number contains exactly 10 digits
+        if (!isValidPhone(phone)) {
+            printf("Invalid Phone! Enter exactly 10 digits.\n");
+            continue;
+        }
+        // Check if phone number already exists
+        int duplicate = 0;
+        for (int i = 0; i < addressBook->contactCount; i++) {
+            if (i != index && strcmp(addressBook->contacts[i].phone, phone) == 0) {
+                duplicate = 1;
+                break;
+            }
+        }
+        if (duplicate)
+            printf("Phone number already exists!\n");
+        else
+            break;
+    }
+    // Get and validate email
+    while (1) {
+        printf("Email : ");
+        scanf(" %49[^\n]", email);
+        char ch;
+        if ((ch = getchar()) != '\n') {   // Buffer overflow
+            printf("Input is too long, please enter less than 50 characters.\n");
+            while (getchar() != '\n');    // Clear input  buffer
+            continue;
+        }
+        // Validate email format
+        if (!isValidEmail(email)) {
+            printf("Invalid Email Format!\n");
+            continue;
+        }
+        // Check if the email already exists
+        int duplicate = 0;
+        for (int i = 0; i < addressBook->contactCount; i++) {
+            if (i != index && strcmp(addressBook->contacts[i].email, email) == 0) {
+                duplicate = 1;
+                break;
+            }
+        }
+        if (duplicate)
+            printf("Email already exists!\n");
+        else
+            break;
+    }
+
+    // Update contact details only after all edited details are valid
+    strcpy(addressBook->contacts[index].name, name);
+    strcpy(addressBook->contacts[index].phone, phone);
+    strcpy(addressBook->contacts[index].email, email);
+ 
+    // Return success status 
     return 1;
 }

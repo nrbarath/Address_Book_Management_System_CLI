@@ -31,5 +31,6 @@ int searchByName(AddressBook *addressBook);
 int searchByPhone(AddressBook *addressBook);
 int searchByEmail(AddressBook *addressBook);
 int deleteIndexContact(AddressBook *addressBook);
+int EditIndexContact(AddressBook *addressBook);
 
 #endif
