@@ -34,13 +34,13 @@ void listContacts(AddressBook *addressBook) {
         }
     
         switch (sortCriteria) {
-            case 1 :                            //Name
+            case 1 : //Name
                 printf("\nSorting by Name\n");
                 break;
-            case 2 :                            //Phone
+            case 2 : //Phone
                 printf("\nSorting by Phone\n");
                 break;
-            case 3 :                            //Email
+            case 3 : //Email
                 printf("\nSorting by Email\n");
                 break;
             default :
@@ -65,12 +65,17 @@ void createContact(AddressBook *addressBook) {
     }
     //point to new contact position
     Contact *newContact = &addressBook->contacts[addressBook->contactCount];
-    
+
     printf("Enter the following contact details : \n");
     //get and validate name
     while (1) {
         printf("Name  : ");
-        readInput(newContact->name, sizeof(newContact->name));
+        scanf(" %49[^\n]", newContact->name);
+        char ch;
+        if ((ch = getchar()) != '\n') {
+            printf("Input is too long, please enter less than 50 characters.\n");
+            while (getchar() != '\n'); //clear input  buffer
+        }
         //check if name only contains alphabets and spaces
         if (isValidName(newContact->name))
             break;
@@ -79,7 +84,12 @@ void createContact(AddressBook *addressBook) {
     //get and validate phone number
     while (1) {
         printf("Phone : ");
-        readInput(newContact->phone, sizeof(newContact->phone));
+        scanf(" %19[^\n]", newContact->phone);
+        char ch;
+        if ((ch = getchar()) != '\n') {  //buffer overflow
+            printf("Input is too long, please enter less than 20 characters.\n");
+            while (getchar() != '\n'); //clear input  buffer
+        }
         //check if phone number contains exactly 10 digits
         if (!isValidPhone(newContact->phone)) {
             printf("Invalid Phone! Enter exactly 10 digits.\n");
@@ -101,7 +111,12 @@ void createContact(AddressBook *addressBook) {
     //get and validate email
     while (1) {
         printf("Email : ");
-        readInput(newContact->email, sizeof(newContact->email));
+        scanf(" %49[^\n]", newContact->email);
+        char ch;
+        if ((ch = getchar()) != '\n') {   //buffer overflow
+            printf("Input is too long, please enter less than 50 characters.\n");
+            while (getchar() != '\n'); //clear input  buffer
+        }
         //validate email format
         if (!isValidEmail(newContact->email)) {
             printf("Invalid Email Format!\n");
@@ -122,10 +137,56 @@ void createContact(AddressBook *addressBook) {
     }
     //Increment contactCount after successfully creating the contact.
     addressBook->contactCount++;
+    printf("Contact created successfully.\n");
 }
 
 void searchContact(AddressBook *addressBook) {
     /* Define the logic for search */
+    int choice;
+    int validChoice;
+    do {
+        validChoice = 1;
+        printf("\nSearch by :\n1. Name\n2. Phone\n3. Email\nEnter your choice : ");
+        //Check if scanf succesfully reads an integer to prevent infinite loops 
+        if (scanf("%d", &choice) != 1) {
+            printf("Invalid Choice. Please enter a number.\n");
+            validChoice = 0;
+            while (getchar() != '\n');  //clear input  buffer
+            continue;                   //Ignore the rest for this iteration and start over 
+        }
+
+        int count = 0;
+        //Call the appropriate search function based on user's choice.
+        switch (choice) {
+            case 1 : //Name
+                printf("\nSearching by Name...\n");
+                count = searchByName(addressBook);
+                if (count)
+                    printf("%d matching contacts found.\n", count);
+                else
+                    printf("No matching contacts found.\n");
+                break;
+            case 2 : //Phone
+                printf("\nSearching by Phone...\n");
+                count = searchByPhone(addressBook);
+                if (count)
+                    printf("%d matching contacts found.\n", count);
+                else
+                    printf("No matching contacts found.\n");
+                break;
+            case 3 : //Email
+                printf("\nSearching by Email...\n");
+                count = searchByEmail(addressBook);
+                if (count)
+                    printf("%d matching contacts found.\n", count);
+                else
+                    printf("No matching contacts found.\n");
+                break;
+            default :
+                printf("\nInvalid choice. Try again.\n");
+                validChoice = 0;
+        }
+    } while (!validChoice);
 }
 
 void editContact(AddressBook *addressBook) {
@@ -163,12 +224,19 @@ void sort(AddressBook *addressBook, int sortCriteria) {       //Helper function 
     }
 }
 
+void toLowerCase(char *str)
+{
+    //Convert each character to lowercase 
+    for (int i = 0; str[i] != '\0'; i++)
+        str[i] = tolower(str[i]);
+}
+
 int isValidName(char *name) {
-    //check for empty string in name
+    //Check for empty string in name
     if (strlen(name) == 0)
         return 0;
-    //check all characters
-    //only alphabets and spaces are allowed
+    //Check all characters
+    //Only alphabets and spaces are allowed
     for (int i = 0; name[i] != '\0'; i++) {            
         if (!isalpha(name[i]) && name[i] != ' ')
             return 0;
@@ -177,11 +245,11 @@ int isValidName(char *name) {
 }
 
 int isValidPhone(char *phone) {
-    //exactly 10 digits should be in phone 
+    //Exactly 10 digits should be in phone 
     if (strlen(phone) != 10)
         return 0;
-    //checks all characters
-    //only digits are allowed
+    //Checks all characters
+    //Only digits are allowed
     for (int i = 0; phone[i] != '\0'; i++) {
         if (!isdigit(phone[i]))
             return 0;
@@ -194,33 +262,33 @@ int isValidEmail(char *email) {
     int dotAfterAtCount = 0;
     int atPosition = -1;
     size_t len = strlen(email);
-    //check if email is empty string
+    //Check if email is empty string
     if (len == 0)
         return 0;
-    //check each character of email
+    //Check each character of email
     for (int i = 0; email[i]; i++) {
-        //if '@' is found
+        //If '@' is found
         if (email[i] == '@') {
             atCount++;
             atPosition = i;
-            //only one '@' is allowed
+            //Only one '@' is allowed
             if (atCount > 1)
                 return 0;
         }
         else if (email[i] == '.') {
-            //if '.' is found after '@'
+            //If '.' is found after '@'
             if (atCount == 1)
                 dotAfterAtCount++;
-            //no consecutive '.' is allowed
+            //No consecutive '.' is allowed
             if (email[i + 1] == '.')
                 return 0;
         }
-        //no spaces are allowed
+        //No spaces are allowed
         else if(isspace(email[i]))
             return 0;
     }
 
-    //exactly one '@' and atleast one '.' is needed after '@'
+    //Exactly one '@' and atleast one '.' is needed after '@'
     if (atCount != 1 || dotAfterAtCount < 1) 
         return 0;
     //'@' cannot be the first or last character
@@ -233,12 +301,12 @@ int isValidEmail(char *email) {
     if (email[atPosition - 1] == '.' || email[atPosition + 1] == '.')
         return 0;
     
-    //checks for invalid character before '@' i.e. in username.
+    //Checks for invalid character before '@' i.e. in username.
     for (int i = 0; i < atPosition; i++) {
         if (!isalpha(email[i]) && !isdigit(email[i]) && email[i] != '.' && email[i] != '_' && email[i] != '-' && email[i] != '+')
             return 0;
     }
-    //checks for invalid character after '@' i.e. in domain name.
+    //Checks for invalid character after '@' i.e. in domain name.
     for (int i = atPosition + 1; email[i]; i++) {
         if (!isalpha(email[i]) && !isdigit(email[i]) && email[i] != '.' && email[i] != '-')
             return 0;
@@ -247,13 +315,119 @@ int isValidEmail(char *email) {
     return 1;
 }
 
-void readInput(char *str, int size) {
-    size_t len;
-    fgets(str, size, stdin);
-    len = strlen(str);
+int searchByName(AddressBook *addressBook) {
+    char searchName[50];
+    while (1) {
+        //Get and validate name to search
+        printf("Name : ");
+        scanf(" %49[^\n]", searchName);
+        char ch;
+        if ((ch = getchar()) != '\n') {
+            printf("Input is too long, please enter less than 50 characters.\n");
+            while (getchar() != '\n'); //clear input  buffer
+        }
+        //Check if name contains only alphabets and spaces
+        if (isValidName(searchName))
+            break;
+        printf("Invalid Name! Use Alphabets and Spaces only.\n");
+    }
+    //Convert the searchName to lowercase for case-insensitive search
+    toLowerCase(searchName);
+    int foundCount = 0;
+    char contactName[50];
+    //Search for the name in all contacts 
+    for (int i = 0; i < addressBook->contactCount; i++) {
+        //Create a lowercase copy of the contact name
+        strcpy(contactName, addressBook->contacts[i].name);
+        toLowerCase(contactName);
+        //Check if the search name is present in contact name 
+        char *match = strstr(contactName, searchName);
+        if (match != NULL) {
+            if (foundCount++ == 0)
+                printf("Index\tName\t\tPhone\t\tEmail\n"); 
+            printf("%d\t%s\t%s\t%s\n", i + 1, addressBook->contacts[i].name, addressBook->contacts[i].phone, addressBook->contacts[i].email);
+        }
+    }
+    //Return the number of matching contacts found
+    return foundCount;
+}
 
-    if (len > 0 && str[len - 1] == '\n')    //if input fit within the size 'fgets' gets to read
-        str[len - 1] = '\0';
-    else                            //clear the buffer if input exceeded size given to 'fgets' to read.
-        while (getchar() != '\n');
+int searchByPhone(AddressBook *addressBook) {
+    char searchPhone[20];
+    while (1) {
+        //Get and validate phone number
+        printf("Phone : ");
+        scanf(" %19[^\n]", searchPhone);
+        char ch;
+        if ((ch = getchar()) != '\n') {
+            printf("Input is too long, please enter less than 20 characters.\n");
+            while (getchar() != '\n'); //clear input  buffer
+        }
+        //Check if input is empty or if it exceeds 10 digits
+        if (strlen(searchPhone) == 0 || strlen(searchPhone) > 10) {
+            printf("Invalid Phone! Use 1 to 10 digits.\n");
+            continue;
+        }
+        //Check if Phone contains only digits
+        int isValid = 1;
+        for (int i = 0; searchPhone[i] != '\0'; i++) {
+            if (!isdigit(searchPhone[i])) {
+                printf("Invalid Phone! Use only digits.\n");
+                isValid = 0;
+                break;
+            }  
+        }
+        if (isValid)
+            break;
+    }
+    int foundCount = 0;
+    //Search for phone number in all contacts
+    for (int i = 0; i < addressBook->contactCount; i++) {
+        //Check if the number is present in contacts
+        char *match = strstr(addressBook->contacts[i].phone, searchPhone);
+        if (match != NULL) {
+            if (foundCount++ == 0)
+                printf("Index\tName\t\tPhone\t\tEmail\n"); 
+            printf("%d\t%s\t%s\t%s\n", i + 1, addressBook->contacts[i].name, addressBook->contacts[i].phone, addressBook->contacts[i].email);
+        }
+    }
+    //Return the number of matching contacts found
+    return foundCount;
+}
+
+int searchByEmail(AddressBook *addressBook) {
+    char searchEmail[50];
+    while (1) {
+        //Get and validate email
+        printf("Email : ");
+        scanf(" %49[^\n]", searchEmail);
+        char ch;
+        if ((ch = getchar()) != '\n') {
+            printf("Input is too long, please enter less than 50 characters.\n");
+            while (getchar() != '\n'); //Clear input  buffer
+        }
+        //Validate email format
+        if (isValidEmail(searchEmail))
+            break;
+        printf("Invalid Email Format!\n");
+    }
+    //Convert the searchEmail to lowercase for case-insensitive search
+    toLowerCase(searchEmail);
+    int foundCount = 0;
+    char contactEmail[50];
+    //Search for email in all contacts
+    for (int i = 0; i < addressBook->contactCount; i++) {
+        //Create a lowercase copy of contact email
+        strcpy(contactEmail, addressBook->contacts[i].email);
+        toLowerCase(contactEmail);
+        //Check if any matching email is found in contacts
+        char *match = strstr(contactEmail, searchEmail);
+        if (match != NULL) {
+            if (foundCount++ == 0)
+                printf("Index\tName\t\tPhone\t\tEmail\n"); 
+            printf("%d\t%s\t%s\t%s\n", i + 1, addressBook->contacts[i].name, addressBook->contacts[i].phone, addressBook->contacts[i].email);
+        }
+    }
+    //Return the number of matching contacts found.
+    return foundCount;
 }

@@ -16,7 +16,11 @@ int main() {
     	printf("6. Save and Exit\n");		
         // printf("7. Exit\n");
         printf("Enter your choice: ");
-        scanf("%d", &choice);
+        if (scanf("%d", &choice) != 1) {
+            printf("Invalid Choice. Please enter a number.\n");
+            while (getchar() != '\n'); //clear input  buffer
+            continue; //ignore the rest for this iteration and start over 
+        }
         
         switch (choice) 
         {
