@@ -142,6 +142,12 @@ void createContact(AddressBook *addressBook) {
 
 void searchContact(AddressBook *addressBook) {
     /* Define the logic for search */
+    // Check if the address book is empty
+    if (addressBook->contactCount == 0)
+    {
+        printf("\nNo contacts found.\n");
+        return;
+    }
     int choice;
     int validChoice;
     do {
@@ -195,6 +201,76 @@ void editContact(AddressBook *addressBook) {
 
 void deleteContact(AddressBook *addressBook) {
 	/* Define the logic for deletecontact */
+    // Check if the address book is empty
+    if (addressBook->contactCount == 0)
+    {
+        printf("\nNo contacts available to delete.\n");
+        return;
+    }
+
+    int choice;
+    int validChoice;
+    do {
+        validChoice = 1;
+        printf("\nDelete contact by searching :\n1. Name\n2. Phone\n3. Email\nEnter your choice : ");
+        // Check if scanf succesfully reads an integer to prevent infinite loops 
+        if (scanf("%d", &choice) != 1) {
+            printf("Invalid Choice. Please enter a number.\n");
+            validChoice = 0;
+            while (getchar() != '\n');  // Clear input  buffer
+            continue;                   // Ignore the rest for this iteration and start over 
+        }
+
+        int count = 0;
+        // Call the appropriate search function based on user's choice.
+        switch (choice) {
+            case 1 : // Name
+                printf("\nSearching by Name...\n");
+                count = searchByName(addressBook);
+                if (count) {
+                    printf("%d matching contacts found.\n", count);
+                }
+                else {
+                    printf("No matching contacts found.\n");
+                    return;
+                }
+                break;
+            case 2 : // Phone
+                printf("\nSearching by Phone...\n");
+                count = searchByPhone(addressBook);
+                if (count) {
+                    printf("%d matching contacts found.\n", count);
+                }
+                else {
+                    printf("No matching contacts found.\n");
+                    return;
+                }
+                break;
+            case 3 : // Email
+                printf("\nSearching by Email...\n");
+                count = searchByEmail(addressBook);
+                if (count) {
+                    printf("%d matching contacts found.\n", count);
+                }
+                else {
+                    printf("No matching contacts found.\n");
+                    return;
+                }
+                break;
+            default :
+                printf("\nInvalid choice. Try again.\n");
+                validChoice = 0;
+        }
+    } while (!validChoice);
+
+    // Delete the contact using the index provided by the user
+    int success = 0;
+    success = deleteIndexContact(addressBook);
+    // Display the deletion status
+    if (success)
+        printf("Contact successfully deleted.\n");
+    else
+        printf("Error, Contact not deleted.\n");
 }
 
 void saveAndExit(AddressBook *addressBook) {
@@ -430,4 +506,44 @@ int searchByEmail(AddressBook *addressBook) {
     }
     //Return the number of matching contacts found.
     return foundCount;
+}
+
+int deleteIndexContact(AddressBook *addressBook) {
+    int index = -1;
+    int confirmIndex;
+    int noDelete = 0;
+    while (1) {
+        printf("Enter the index value of the contact to be deleted : ");
+        // Check if scanf succesfully reads an integer to prevent infinite loops
+        if (scanf("%d", &index) != 1 || index < 0 || index >= addressBook->contactCount) {
+            printf("Invalid Choice. Please enter a valid index value.\n");
+            while (getchar() != '\n');  // Clear input  buffer
+            continue;
+        }
+        printf("Confirm the index value of the contact to be deleted : ");
+        // Check if scanf succesfully reads an integer to prevent infinite loops
+        if (scanf("%d", &confirmIndex) != 1 || confirmIndex < 0 || confirmIndex >= addressBook->contactCount) {
+            printf("Invalid Choice. Please enter a valid index value.\n");
+            while (getchar() != '\n');  // Clear input  buffer
+            continue;
+        }
+        // Confirm the contact to be deleted
+        if (index != confirmIndex) {
+            noDelete = 1;
+            printf("Error : Index value confirmation not successfull\n");
+        }
+        break;
+    }
+    // Stop deletion if confirmation failed
+    if (noDelete)
+        return 0;
+    
+    // Shift all contacts after the deleted contact one position to the left
+    for (int i = index; i < addressBook->contactCount - 1; i++) {
+        addressBook->contacts[i] = addressBook->contacts[i + 1];
+    }
+    // Decrease the total number of contacts after deletion
+    addressBook->contactCount--;
+
+    return 1;
 }
