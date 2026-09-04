@@ -1,5 +1,4 @@
 #include <stdio.h>
-#include <stdlib.h>
 #include "contact.h"
 
 int main() {
@@ -46,7 +45,7 @@ int main() {
                 break;
             case 7:
                 printf("Exiting without saving...\n");
-                exit(EXIT_SUCCESS); // Exit the program
+                return 0; // Exit the program
             default:
                 printf("Invalid choice. Please try again.\n");
         }

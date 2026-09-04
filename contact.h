@@ -14,19 +14,25 @@ typedef struct {
     int contactCount;
 } AddressBook;
 
+int searchContact(AddressBook *addressBook);
 void createContact(AddressBook *addressBook);
-void searchContact(AddressBook *addressBook);
 void editContact(AddressBook *addressBook);
 void deleteContact(AddressBook *addressBook);
 void listContacts(AddressBook *addressBook);
 void initialize(AddressBook *addressBook);
 void saveContactsToFile(AddressBook *AddressBook);
 
-void sort(AddressBook *addressBook, int sortCriteria);
 void toLowerCase(char *str);
+void sort(AddressBook *addressBook, int sortCriteria);
+
+int inputIndex(AddressBook *addressBook, int *index);
+void inputPhone(AddressBook *addressBook, char *phone, int index);
+void inputEmail(AddressBook *addressBook, char *email, int index);
+void inputName(char *name);
 int isValidName(char *name);
 int isValidPhone(char *phone);
 int isValidEmail(char *email);
+
 int searchByName(AddressBook *addressBook);
 int searchByPhone(AddressBook *addressBook);
 int searchByEmail(AddressBook *addressBook);
