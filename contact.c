@@ -8,10 +8,11 @@
 
 void initialize(AddressBook *addressBook) {
     addressBook->contactCount = 0;
-    populateAddressBook(addressBook);
+    // Use dummyContacts
+    // populateAddressBook(addressBook);
     
     // Load contacts from file during initialization (After files)
-    // loadContactsFromFile(addressBook);
+    loadContactsFromFile(addressBook);
 }
 
 void listContacts(AddressBook *addressBook) {
@@ -264,7 +265,7 @@ void editContact(AddressBook *addressBook) {
 
     // Edit the contact using the index provided by the user
     int success = 0;
-    success = EditIndexContact(addressBook);
+    success = editIndexContact(addressBook);
     // Display the Edit status
     if (success)
         printf("Contact successfully edited.\n");
@@ -347,6 +348,7 @@ void deleteContact(AddressBook *addressBook) {
 }
 
 void saveAndExit(AddressBook *addressBook) {
+    sort(addressBook, 1);   // Sort the contacts before saving them into a file, 1 is for sort by name.
     saveContactsToFile(addressBook); // Save contacts to file
     exit(EXIT_SUCCESS); // Exit the program
 }
@@ -603,7 +605,7 @@ int deleteIndexContact(AddressBook *addressBook) {
         // Confirm the contact to be deleted
         if (index != confirmIndex) {
             noDelete = 1;
-            printf("Error : Index value confirmation not successfull\n");
+            printf("Error : Index value confirmation not successful\n");
         }
         break;
     }
@@ -621,7 +623,7 @@ int deleteIndexContact(AddressBook *addressBook) {
     return 1;
 }
 
-int EditIndexContact(AddressBook *addressBook) {
+int editIndexContact(AddressBook *addressBook) {
     int index;
     int confirmIndex;
     int noEdit = 0;

@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include "contact.h"
 
 int main() {
@@ -14,7 +15,7 @@ int main() {
         printf("4. Delete contact\n");
         printf("5. List all contacts\n");
     	printf("6. Save and Exit\n");		
-        // printf("7. Exit\n");
+        printf("7. Exit\n");
         printf("Enter your choice: ");
         if (scanf("%d", &choice) != 1) {
             printf("Invalid Choice. Please enter a number.\n");
@@ -41,8 +42,11 @@ int main() {
                 break;
             case 6:
                 printf("Saving and Exiting...\n");
-                //saveContactsToFile(&addressBook);
+                saveContactsToFile(&addressBook);
                 break;
+            case 7:
+                printf("Exiting without saving...\n");
+                exit(EXIT_SUCCESS); // Exit the program
             default:
                 printf("Invalid choice. Please try again.\n");
         }

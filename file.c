@@ -2,9 +2,51 @@
 #include "file.h"
 
 void saveContactsToFile(AddressBook *addressBook) {
-  
+    // Open the 'contacts.csv' in write mode
+    FILE *fileptr = fopen(FILE_NAME, "w");
+
+    // Check if the file was opened successfully
+    if (fileptr == NULL) {
+        printf("Error : Could not open the file %s.\n", FILE_NAME);
+        printf("Error : Could not save the contacts.\n");
+        return;
+    }
+
+    // Write the header line of the file
+    fprintf(fileptr, "Name, Phone, Email\n");
+
+    // Save all available contacts
+    for (int i = 0; i < addressBook->contactCount; i++)
+        fprintf(fileptr, "%s, %s, %s\n", addressBook->contacts[i].name, addressBook->contacts[i].phone, addressBook->contacts[i].email);
+
+    // Close the file after saving all contacts
+    fclose(fileptr);
 }
 
 void loadContactsFromFile(AddressBook *addressBook) {
-    
+    // Open the 'contacts.csv' in read mode
+    FILE *fileptr = fopen(FILE_NAME, "r");
+
+    // Check if the file was opened successfully
+    if (fileptr == NULL) {
+        printf("Error : Could not open the file %s.\n", FILE_NAME);
+        printf("Error : Could not load the contacts.\n");
+        return;
+    }
+
+    // Skip the heade line of the file
+    fscanf(fileptr, " %*[^\n]\n");
+
+    // Read all available contacts
+    while (addressBook->contactCount < MAX_CONTACTS) {
+        Contact *contact = &addressBook->contacts[addressBook->contactCount];
+        // Stop reading if all three fields is not read successfully i.e. end of available contacts
+        if (fscanf(fileptr, " %49[^,], %19[^,], %49[^\n]\n", contact->name, contact->phone, contact->email) != 3)
+            break;
+        // Increment contactCount after successfully loading a contact
+        addressBook->contactCount++;
+    }
+
+    // Close the file after loading all contacts
+    fclose(fileptr);
 }

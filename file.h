@@ -2,6 +2,7 @@
 #define FILE_H
 
 #include "contact.h"
+#define FILE_NAME "contacts.csv"
 
 void saveContactsToFile(AddressBook *addressBook);
 void loadContactsFromFile(AddressBook *addressBook);
