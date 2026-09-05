@@ -7,8 +7,8 @@ void saveContactsToFile(AddressBook *addressBook) {
 
     // Check if the file was opened successfully
     if (fileptr == NULL) {
-        printf("Error : Could not open the file %s.\n", FILE_NAME);
-        printf("Error : Could not save the contacts.\n");
+        printf("\nError : Could not open the file %s.\n", FILE_NAME);
+        printf("\nError : Could not save the contacts.\n");
         return;
     }
 
@@ -29,12 +29,12 @@ void loadContactsFromFile(AddressBook *addressBook) {
 
     // Check if the file was opened successfully
     if (fileptr == NULL) {
-        printf("Error : Could not open the file %s.\n", FILE_NAME);
-        printf("Error : Could not load the contacts.\n");
+        printf("\nError : Could not open the file %s.\n", FILE_NAME);
+        printf("\nError : Could not load the contacts.\n");
         return;
     }
 
-    // Skip the heade line of the file
+    // Skip the header line of the file
     fscanf(fileptr, " %*[^\n]\n");
 
     // Read all available contacts

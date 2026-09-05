@@ -2,12 +2,14 @@
 #include "contact.h"
 
 int main() {
+    printf("\n\n---------------ADDRESS BOOK---------------\n");
+
     int choice;
     AddressBook addressBook;
     initialize(&addressBook); // Initialize the address book
-
+    
     do {
-        printf("\nAddress Book Menu:\n");
+        printf("\n\nAddress Book Menu:\n");
         printf("1. Create contact\n");
         printf("2. Search contact\n");
         printf("3. Edit contact\n");
@@ -40,11 +42,11 @@ int main() {
                 listContacts(&addressBook);
                 break;
             case 6:
-                printf("Saving and Exiting...\n");
-                saveContactsToFile(&addressBook);
+                printf("\nSaving and Exiting...\n");
+                saveAndExit(&addressBook);
                 break;
             case 7:
-                printf("Exiting without saving...\n");
+                printf("\nExiting without saving...\n");
                 return 0; // Exit the program
             default:
                 printf("Invalid choice. Please try again.\n");
