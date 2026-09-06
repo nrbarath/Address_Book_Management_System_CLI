@@ -149,19 +149,50 @@ void editContact(AddressBook *addressBook) {
         return;
     }
 
+    // Search contacts to be edited
     printf("Edit contact by search.\n");
-    // Search contacts
-    if (!searchContact(addressBook))
+    if (searchContact(addressBook) == 0)
         return;
 
     // Edit the contact using the index provided by the user
-    int success = editIndexContact(addressBook); // Function to read index and edit its content
-
-    // Display the Edit status
-    if (success)
-        printf("\nContact successfully edited.\n");
-    else
+    int index;
+    printf("\nEnter the index value of the contact to be edited : ");
+    if (getConfirmedIndex(addressBook, &index) == 0) {
         printf("\nError, Contact not edited.\n");
+        return;
+    }
+
+    // Confirm if the contact needs to be edited
+    char confirm;
+    printf("Are you sure you want to edit this contact? [y/n] : ");
+    scanf(" %c", &confirm);
+    if (getchar() != '\n') {        // Oversized input
+        printf("Invalid Input, Contact editing cancelled.\n");
+        while (getchar() != '\n');  // Clear input  buffer
+        return;
+    }
+    if (confirm != 'y' && confirm != 'Y') {
+        printf("Editing of contact cancelled.\n");
+        return;
+    }
+
+    // Enter contact details to be edited
+    Contact newContact = {0};
+    printf("Edit the following contact details : \n");
+
+    // Get and validate name
+    inputName(newContact.name);
+
+    // Get and validate phone number
+    inputPhone(addressBook, newContact.phone, index);
+
+    // Get and validate email
+    inputEmail(addressBook, newContact.email, index);
+
+    // Update contact details only after all edited details are valid
+    addressBook->contacts[index] = newContact;
+
+    printf("\nContact successfully edited.\n");
 }
 
 void deleteContact(AddressBook *addressBook) {
@@ -174,19 +205,41 @@ void deleteContact(AddressBook *addressBook) {
         return;
     }
 
+    // Search contacts to be deleted
     printf("Delete contact by search.");
-    // Search contacts
-    if (!searchContact(addressBook))
+    if (searchContact(addressBook) == 0)
         return;
-
+    
     // Delete the contact using the index provided by the user
-    int success = deleteIndexContact(addressBook);
-
-    // Display the deletion status
-    if (success)
-        printf("\nContact successfully deleted.\n");
-    else
+    int index;
+    printf("\nEnter the index value of the contact to be deleted : ");
+    if (getConfirmedIndex(addressBook, &index) == 0) {
         printf("\nError, Contact not deleted.\n");
+        return;
+    }
+
+    // Confirm if the contact needs to be deleted
+    char confirm;
+    printf("Are you sure you want to delete this contact? [y/n] : ");
+    scanf(" %c", &confirm);
+    if (getchar() != '\n') {        // Oversized input
+        printf("Invalid Input, Contact deletion cancelled.\n");
+        while (getchar() != '\n');  // Clear input  buffer
+        return;
+    }
+    if (confirm != 'y' && confirm != 'Y') {
+        printf("Contact deletion cancelled.\n");
+        return;
+    }
+
+    // Shift all contacts after the deleted contact one position to the left
+    for (int i = index; i < addressBook->contactCount - 1; i++) {
+        addressBook->contacts[i] = addressBook->contacts[i + 1];
+    }
+    // Decrease the total number of contacts after deletion
+    addressBook->contactCount--;
+    
+    printf("\nContact successfully deleted.\n");
 }
 
 
@@ -235,6 +288,27 @@ void sort(AddressBook *addressBook, int sortCriteria) {
         }
         if (!swapped) // No swaps in this pass, so it's already sorted
             break;
+    }
+}
+
+int getConfirmedIndex(AddressBook *addressBook, int *index) {
+    int confirmIndex;
+    while (1) {
+        // Input index value
+        if (inputIndex(addressBook, index) == 0) {
+            continue;
+        }
+        printf("\nConfirm the index value of the contact : ");
+        // Input confirmIndex value
+        if (inputIndex(addressBook, &confirmIndex) == 0) {
+            continue;
+        }
+        // Confirm the contact index
+        if (*index != confirmIndex) {
+            printf("Error : Index value confirmation not successful because of mismatch.\n");
+            return 0;
+        }
+        return 1;
     }
 }
 
@@ -329,7 +403,7 @@ void inputEmail(AddressBook *addressBook, char *email, int index) {
 }
 
 
-int isValidName(char *name) {
+int isValidName(const char *name) {
     // Check for empty string in name
     if (name[0] == '\0')
         return 0;
@@ -346,7 +420,7 @@ int isValidName(char *name) {
     return hasAlphabet;
 }
 
-int isValidPhone(char *phone) {
+int isValidPhone(const char *phone) {
     // Exactly 10 digits should be in phone 
     if (strlen(phone) != 10)
         return 0;
@@ -360,7 +434,7 @@ int isValidPhone(char *phone) {
     return 1;
 }
 
-int isValidEmail(char *email) {
+int isValidEmail(const char *email) {
     int atCount = 0;
     int dotAfterAtCount = 0;
     int atPosition = -1;
@@ -531,119 +605,6 @@ int searchByEmail(AddressBook *addressBook) {
     }
     // Return the number of matching contacts found.
     return foundCount;
-}
-
-
-int deleteIndexContact(AddressBook *addressBook) {
-    int index = -1;
-    int confirmIndex;
-    int noDelete = 0;
-
-    while (1) {
-        printf("\nEnter the index value of the contact to be deleted : ");
-        // Check if scanf successfully reads an integer to prevent infinite loops
-        if (inputIndex(addressBook, &index) == 0) {
-            continue;
-        }
-        printf("\nConfirm the index value of the contact to be deleted : ");
-        // Check if scanf successfully reads an integer to prevent infinite loops
-        if (inputIndex(addressBook, &confirmIndex) == 0) {
-            continue;
-        }
-        // Confirm which contact to be deleted
-        if (index != confirmIndex) {
-            noDelete = 1;
-            printf("Error : Index value confirmation not successful because of mismatch.\n");
-        }
-        break;
-    }
-    // Stop deletion if confirmation failed
-    if (noDelete)
-        return 0;
-
-    // Confirm if the contact needs to be deleted
-    char confirm;
-    printf("Are you sure you want to delete this contact? [y/n] : ");
-    scanf(" %c", &confirm);
-    if (getchar() != '\n') {        // Oversized input
-        printf("Invalid Input, Contact deletion cancelled.\n");
-        while (getchar() != '\n');  // Clear input  buffer
-        return 0;
-    }
-    if (confirm != 'y' && confirm != 'Y') {
-        printf("Contact deletion cancelled.\n");
-        return 0;
-    }
-    
-    // Shift all contacts after the deleted contact one position to the left
-    for (int i = index; i < addressBook->contactCount - 1; i++) {
-        addressBook->contacts[i] = addressBook->contacts[i + 1];
-    }
-    // Decrease the total number of contacts after deletion
-    addressBook->contactCount--;
-
-    return 1;
-}
-
-int editIndexContact(AddressBook *addressBook) {
-    int index = -1;
-    int confirmIndex;
-    int noEdit = 0;
-    Contact newContact = {0};
-
-    while (1) {
-        printf("\nEnter the index value of the contact to be edited : ");
-        // Check if scanf successfully reads an integer to prevent infinite loops
-        if (inputIndex(addressBook, &index) == 0) {
-            continue;
-        }
-        printf("\nConfirm the index value of the contact to be edited : ");
-        // Check if scanf successfully reads an integer to prevent infinite loops
-        if (inputIndex(addressBook, &confirmIndex) == 0) {
-            continue;
-        }
-        // Confirm which contact to be edited
-        if (index != confirmIndex) {
-            noEdit = 1;
-            printf("Error : Index value confirmation not successful because of mismatch.\n");
-        }
-        break;
-    }
-    // Stop edit if confirmation failed
-    if (noEdit)
-        return 0;
-    
-    // Confirm if the contact needs to be edited
-    char confirm;
-    printf("Are you sure you want to edit this contact? [y/n] : ");
-    scanf(" %c", &confirm);
-    if (getchar() != '\n') {        // Oversized input
-        printf("Invalid Input, Contact editing cancelled.\n");
-        while (getchar() != '\n');  // Clear input  buffer
-        return 0;
-    }
-    if (confirm != 'y' && confirm != 'Y') {
-        printf("Editing of contact cancelled.\n");
-        return 0;
-    }
-
-    // Enter contact details to be edited
-    printf("Edit the following contact details : \n");
-
-    // Get and validate name
-    inputName(newContact.name);
-
-    // Get and validate phone number
-    inputPhone(addressBook, newContact.phone, index);
-
-    // Get and validate email
-    inputEmail(addressBook, newContact.email, index);
-
-    // Update contact details only after all edited details are valid
-    addressBook->contacts[index] = newContact;
- 
-    // Return success status 
-    return 1;
 }
 
 

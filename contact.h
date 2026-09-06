@@ -26,24 +26,24 @@ void deleteContact(AddressBook *addressBook);
 
 int getMenuChoice(const char *prompt, int maxChoice);
 void sort(AddressBook *addressBook, int sortCriteria);
+int getConfirmedIndex(AddressBook *addressBook, int *index);
 int inputIndex(AddressBook *addressBook, int *index);
 
 void inputPhone(AddressBook *addressBook, char *phone, int index);
 void inputEmail(AddressBook *addressBook, char *email, int index);
 void inputName(char *name);
 
-int isValidName(char *name);
-int isValidPhone(char *phone);
-int isValidEmail(char *email);
+int isValidName(const char *name);
+int isValidPhone(const char *phone);
+int isValidEmail(const char *email);
 
 int searchByName(AddressBook *addressBook);
 int searchByPhone(AddressBook *addressBook);
 int searchByEmail(AddressBook *addressBook);
-int deleteIndexContact(AddressBook *addressBook);
-int editIndexContact(AddressBook *addressBook);
 
 void printContactHeader(void);
 void printContactRows(int index, Contact *c);
 void toLowerCase(char *str);
+
 
 #endif
