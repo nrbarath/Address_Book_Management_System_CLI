@@ -20,7 +20,8 @@ int main() {
         printf("Enter your choice: ");
         if (scanf("%d", &choice) != 1) {
             printf("Invalid Choice. Please enter a number.\n");
-            while (getchar() != '\n'); //clear input  buffer
+            int ch;
+            while ((ch = getchar()) != '\n' && ch != EOF); //clear input  buffer
             continue; //ignore the rest for this iteration and start over 
         }
         

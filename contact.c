@@ -150,7 +150,7 @@ void editContact(AddressBook *addressBook) {
     }
 
     // Search contacts to be edited
-    printf("Edit contact by search.\n");
+    printf("Edit contact by search.");
     if (searchContact(addressBook) == 0)
         return;
 
@@ -168,7 +168,8 @@ void editContact(AddressBook *addressBook) {
     scanf(" %c", &confirm);
     if (getchar() != '\n') {        // Oversized input
         printf("Invalid Input, Contact editing cancelled.\n");
-        while (getchar() != '\n');  // Clear input  buffer
+        int ch;
+        while ((ch = getchar()) != '\n' && ch != EOF);  // Clear input  buffer
         return;
     }
     if (confirm != 'y' && confirm != 'Y') {
@@ -224,7 +225,8 @@ void deleteContact(AddressBook *addressBook) {
     scanf(" %c", &confirm);
     if (getchar() != '\n') {        // Oversized input
         printf("Invalid Input, Contact deletion cancelled.\n");
-        while (getchar() != '\n');  // Clear input  buffer
+        int ch;
+        while ((ch = getchar()) != '\n' && ch != EOF);  // Clear input  buffer
         return;
     }
     if (confirm != 'y' && confirm != 'Y') {
@@ -251,13 +253,15 @@ int getMenuChoice(const char *prompt, int maxChoice) {
         // Check if scanf successfully reads an integer to prevent infinite loops
         if (scanf("%d", &choice) != 1) {
             printf("\nInvalid Choice. Please enter a number.\n");
-            while (getchar() != '\n'); // Clear input buffer
+            int ch;
+            while ((ch = getchar()) != '\n' && ch != EOF); // Clear input buffer
             continue;                  // Try again in next iteration
         }
         // Check if it is valid choice 
         if (choice < 1 || choice > maxChoice) {
             printf("\nInvalid choice. Try again.\n");
-            while (getchar() != '\n');  // Clear input  buffer
+            int ch;
+            while ((ch = getchar()) != '\n' && ch != EOF);  // Clear input  buffer
             continue;                  // Try again in next iteration
         }
         // Return the selected choice value
@@ -298,7 +302,7 @@ int getConfirmedIndex(AddressBook *addressBook, int *index) {
         if (inputIndex(addressBook, index) == 0) {
             continue;
         }
-        printf("\nConfirm the index value of the contact : ");
+        printf("Confirm the index value of the contact : ");
         // Input confirmIndex value
         if (inputIndex(addressBook, &confirmIndex) == 0) {
             continue;
@@ -315,7 +319,8 @@ int getConfirmedIndex(AddressBook *addressBook, int *index) {
 int inputIndex(AddressBook *addressBook, int *index) {
     if (scanf("%d", index) != 1 || getchar() != '\n' || *index < 1 || *index > addressBook->contactCount) {
         printf("Invalid Choice. Please enter a valid index value.\n");
-        while (getchar() != '\n');  // Clear input  buffer
+        int ch;
+        while ((ch = getchar()) != '\n' && ch != EOF);  // Clear input  buffer
         return 0;
     }
     (*index)--; // Convert for 0 based index system
@@ -329,7 +334,8 @@ void inputName(char *name) {
         scanf(" %49[^\n]", name);
         if (getchar() != '\n') {        // Oversized input
             printf("Input is too long, please enter less than 50 characters.\n");
-            while (getchar() != '\n');  // Clear input  buffer
+            int ch;
+            while ((ch = getchar()) != '\n' && ch != EOF);  // Clear input  buffer
             continue;
         }
 
@@ -346,7 +352,8 @@ void inputPhone(AddressBook *addressBook, char *phone, int index) {
         scanf(" %19[^\n]", phone);
         if (getchar() != '\n') {        // Oversized input
             printf("Input is too long, please enter less than 20 characters.\n");
-            while (getchar() != '\n');  // Clear input  buffer
+            int ch;
+            while ((ch = getchar()) != '\n' && ch != EOF);  // Clear input  buffer
             continue;
         }
 
@@ -377,7 +384,8 @@ void inputEmail(AddressBook *addressBook, char *email, int index) {
         scanf(" %49[^\n]", email);
         if (getchar() != '\n') {        // Oversized input
             printf("Input is too long, please enter less than 50 characters.\n");
-            while (getchar() != '\n');   // Clear input  buffer
+            int ch;
+            while ((ch = getchar()) != '\n' && ch != EOF);   // Clear input  buffer
             continue;
         }
 
@@ -534,7 +542,8 @@ int searchByPhone(AddressBook *addressBook) {
         scanf(" %19[^\n]", searchPhone);
         if (getchar() != '\n') {        // Oversized input
             printf("Input is too long, please enter less than 20 characters.\n");
-            while (getchar() != '\n');  // Clear input  buffer
+            int ch;
+            while ((ch = getchar()) != '\n' && ch != EOF);  // Clear input  buffer
             continue;
         }
         // Check if input is empty or if it exceeds 10 digits
@@ -580,7 +589,8 @@ int searchByEmail(AddressBook *addressBook) {
         scanf(" %49[^\n]", searchEmail);
         if (getchar() != '\n') {        // Oversized input
             printf("Input is too long, please enter less than 50 characters.\n");
-            while (getchar() != '\n');  // Clear input  buffer
+            int ch;
+            while ((ch = getchar()) != '\n' && ch != EOF);  // Clear input  buffer
             continue;
         }
         break;
