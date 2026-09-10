@@ -1,17 +1,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <ctype.h>
 #include "contact.h"
 #include "file.h"
-#include "populate.h"
 
 
 void initialize(AddressBook *addressBook) {
     addressBook->contactCount = 0;
-
-    // Use dummyContacts
-    // populateAddressBook(addressBook);
     
     // Load contacts from file during initialization (After files)
     loadContactsFromFile(addressBook);
@@ -251,7 +248,7 @@ int getMenuChoice(const char *prompt, int maxChoice) {
     while (1) {
         printf("%s", prompt);
         // Check if scanf successfully reads an integer to prevent infinite loops
-        if (scanf("%d", &choice) != 1) {
+        if (scanf("%d", &choice) != 1 || getchar() != '\n') {
             printf("\nInvalid Choice. Please enter a number.\n");
             int ch;
             while ((ch = getchar()) != '\n' && ch != EOF); // Clear input buffer
@@ -277,11 +274,11 @@ void sort(AddressBook *addressBook, int sortCriteria) {
             int shouldSwap = 0;
 
             if (sortCriteria == 1)          // Name
-                shouldSwap = strcmp(addressBook->contacts[j].name, addressBook->contacts[j + 1].name) > 0;
+                shouldSwap = strcasecmp(addressBook->contacts[j].name, addressBook->contacts[j + 1].name) > 0;
             else if (sortCriteria == 2)     // Phone
-                shouldSwap = strcmp(addressBook->contacts[j].phone, addressBook->contacts[j + 1].phone) > 0;
+                shouldSwap = strcasecmp(addressBook->contacts[j].phone, addressBook->contacts[j + 1].phone) > 0;
             else if (sortCriteria == 3)     // Email
-                shouldSwap = strcmp(addressBook->contacts[j].email, addressBook->contacts[j + 1].email) > 0;
+                shouldSwap = strcasecmp(addressBook->contacts[j].email, addressBook->contacts[j + 1].email) > 0;
 
             if (shouldSwap) {               //  Swap whole contact
                 Contact temp = addressBook->contacts[j];

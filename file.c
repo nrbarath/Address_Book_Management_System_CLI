@@ -17,7 +17,7 @@ void saveContactsToFile(AddressBook *addressBook) {
 
     // Save all available contacts
     for (int i = 0; i < addressBook->contactCount; i++)
-        fprintf(fileptr, "%s, %s, %s\n", addressBook->contacts[i].name, addressBook->contacts[i].phone, addressBook->contacts[i].email);
+        fprintf(fileptr, "%s,%s,%s\n", addressBook->contacts[i].name, addressBook->contacts[i].phone, addressBook->contacts[i].email);
 
     // Close the file after saving all contacts
     fclose(fileptr);
@@ -41,7 +41,7 @@ void loadContactsFromFile(AddressBook *addressBook) {
     while (addressBook->contactCount < MAX_CONTACTS) {
         Contact *contact = &addressBook->contacts[addressBook->contactCount];
         // Stop reading if all three fields is not read successfully i.e. end of available contacts
-        if (fscanf(fileptr, " %49[^,], %19[^,], %49[^\n]\n", contact->name, contact->phone, contact->email) != 3)
+        if (fscanf(fileptr, " %49[^,],%19[^,],%49[^\n]\n", contact->name, contact->phone, contact->email) != 3)
             break;
         // Increment contactCount after successfully loading a contact
         addressBook->contactCount++;
