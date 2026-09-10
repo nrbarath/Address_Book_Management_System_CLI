@@ -418,6 +418,9 @@ int isValidName(const char *name) {
     // Check for empty string in name
     if (name[0] == '\0')
         return 0;
+    // No leading or trailing space character
+    if (name[0] == ' ' || name[strlen(name) - 1 == ' '])
+        return 0;
 
     // Check all characters
     // Only alphabets and spaces are allowed

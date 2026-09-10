@@ -37,14 +37,30 @@ void loadContactsFromFile(AddressBook *addressBook) {
     // Skip the header line of the file
     fscanf(fileptr, " %*[^\n]\n");
 
+    int skippedContacts = 0;
+
     // Read all available contacts
     while (addressBook->contactCount < MAX_CONTACTS) {
         Contact *contact = &addressBook->contacts[addressBook->contactCount];
-        // Stop reading if all three fields is not read successfully i.e. end of available contacts
-        if (fscanf(fileptr, " %49[^,],%19[^,],%49[^\n]\n", contact->name, contact->phone, contact->email) != 3)
+        // Read 3 fields of name, phone and email
+        int fieldsRead = fscanf(fileptr, " %49[^,],%19[^,],%49[^\n]\n", contact->name, contact->phone, contact->email);
+
+        // Stop at end of file
+        if (fieldsRead == EOF);
             break;
+
+        // If read an incomplete contact or corrupted line
+        if(fieldsRead != 3) {
+            skippedContacts++;
+            continue;
+        }
+
         // Increment contactCount after successfully loading a contact
         addressBook->contactCount++;
+    }
+
+    if (skippedContacts > 0) {
+        printf("\nWarning! Skipped %d contacts due to corrupted data while loading %s\n", skippedContacts, FILE_NAME);
     }
 
     // Close the file after loading all contacts

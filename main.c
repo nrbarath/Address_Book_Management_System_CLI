@@ -29,6 +29,10 @@ int main() {
         printf("7. Exit\n");
         printf("Enter your choice: ");
         if (scanf("%d", &choice) != 1 || getchar() != '\n') {
+            if (feof(stdin)) { 
+                printf("\nInput ended due to EOF. Exiting.\n");
+                return 1;
+            }
             printf("Invalid Choice. Please enter a number.\n");
             int ch;
             while ((ch = getchar()) != '\n' && ch != EOF); //clear input  buffer
