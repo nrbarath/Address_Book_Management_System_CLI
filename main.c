@@ -28,7 +28,7 @@ int main() {
     	printf("6. Save and Exit\n");		
         printf("7. Exit\n");
         printf("Enter your choice: ");
-        if (scanf("%d", &choice) != 1) {
+        if (scanf("%d", &choice) != 1 || getchar() != '\n') {
             printf("Invalid Choice. Please enter a number.\n");
             int ch;
             while ((ch = getchar()) != '\n' && ch != EOF); //clear input  buffer

@@ -314,7 +314,13 @@ int getConfirmedIndex(AddressBook *addressBook, int *index) {
 }
 
 int inputIndex(AddressBook *addressBook, int *index) {
-    if (scanf("%d", index) != 1 || getchar() != '\n' || *index < 1 || *index > addressBook->contactCount) {
+    if (scanf("%d", index) != 1 || *index < 1 || *index > addressBook->contactCount) {
+        printf("Invalid Choice. Please enter a valid index value.\n");
+        int ch;
+        while ((ch = getchar()) != '\n' && ch != EOF);  // Clear input  buffer
+        return 0;
+    }
+    if (getchar() != '\n') {        // For oversized input
         printf("Invalid Choice. Please enter a valid index value.\n");
         int ch;
         while ((ch = getchar()) != '\n' && ch != EOF);  // Clear input  buffer
