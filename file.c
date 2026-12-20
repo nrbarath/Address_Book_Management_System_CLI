@@ -46,7 +46,7 @@ void loadContactsFromFile(AddressBook *addressBook) {
         int fieldsRead = fscanf(fileptr, " %49[^,],%19[^,],%49[^\n]\n", contact->name, contact->phone, contact->email);
 
         // Stop at end of file
-        if (fieldsRead == EOF);
+        if (fieldsRead == EOF)
             break;
 
         // If read an incomplete contact or corrupted line
