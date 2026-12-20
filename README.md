@@ -19,7 +19,7 @@ A lightweight, menu-driven Command Line Interface (CLI) Address Book application
 
 ```text
 .
-├── .gitignore      # Ignores the compiled binary (/a.out)
+├── .gitignore      # Ignores the compiled binary (/address_book)
 ├── LICENSE         # MIT License
 ├── main.c          # Entry point and main interactive menu loop
 ├── contact.h       # Data structures (Contact, AddressBook) and function prototypes
