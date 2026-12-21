@@ -2,7 +2,7 @@
 
 ![Language](https://img.shields.io/badge/Language-C-blue.svg)
 ![License](https://img.shields.io/badge/License-MIT-green.svg)
-![Platform](https://img.shields.io/badge/Platform-Linux%20%7C%20macOS%20%7C%20POSIX-lightgrey.svg)
+![Platform](https://img.shields.io/badge/Platform-Linux-lightgrey.svg)
 
 A lightweight menu-driven Command Line Interface (CLI) Address Book application written in C by **Barath NR**. It supports creating, searching, editing, deleting, sorting, and listing contacts with built-in input validation, duplicate detection, confirmation prompts, and persistent CSV storage in `contacts.csv`.
 
